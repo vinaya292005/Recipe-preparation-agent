@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Preparation Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Recipe Preparation Agent</h1>
+        <p>Enter ingredients, and I will generate a recipe for you!</p>
+        <textarea id="ingredients-input" placeholder="e.g., chicken, broccoli, pasta, cheese"></textarea>
+        <button id="generate-button">Generate Recipe</button>
+        <div id="recipe-output" class="hidden">
+            <h2>Generated Recipe:</h2>
+            <div id="recipe-content"></div>
+        </div>
+        <div id="loading" class="hidden">Generating...</div>
+        <div id="error-message" class="hidden"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
+
+{
+  "name": "recipe-preparation-agent",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "openai": "^4.0.0"
+  }
+}
+document.getElementById('generate-button').addEventListener('click', async () => {
+    const ingredients = document.getElementById('ingredients-input').value;
+    const recipeOutput = document.getElementById('recipe-output');
+    const recipeContent = document.getElementById('recipe-content');
+    const loading = document.getElementById('loading');
+    const errorMessage = document.getElementById('error-message');
+
+    if (!ingredients) {
+        errorMessage.textContent = 'Please enter some ingredients.';
+        errorMessage.classList.remove('hidden');
+        return;
+    }
+
+    // Hide previous results
+    recipeOutput.classList.add('hidden');
+    errorMessage.classList.add('hidden');
+    loading.classList.remove('hidden');
+    recipeContent.innerHTML = '';
+
+    try {
+        // Replace with your actual IBM Cloud Function endpoint URL
+        const response = await fetch('YOUR_IBM_CLOUD_FUNCTION_URL_HERE', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ingredients: ingredients })
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch recipe.');
+        }
+
+        const data = await response.json();
+
+        // Display the recipe
+        recipeContent.innerHTML = data.recipe; 
+        recipeOutput.classList.remove('hidden');
+
+    } catch (error) {
+        console.error('Error:', error);
+        errorMessage.textContent = 'An error occurred while generating the recipe. Please try again.';
+        errorMessage.classList.remove('hidden');
+    } finally {
+        loading.classList.add('hidden');
+    }
+});
+
